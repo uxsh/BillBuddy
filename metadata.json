@@ -1,0 +1,6 @@
+{
+  "name": "Bill Buddy",
+  "description": "Snap a bill, pick who ate what, and share a cute card with friends.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

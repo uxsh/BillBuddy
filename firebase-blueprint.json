@@ -1,0 +1,183 @@
+{
+  "entities": {
+    "Bill": {
+      "title": "Bill",
+      "description": "A shared or saved bill card with items, friends, extras, and expiry rules.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Short friendly name for the bill, e.g. Sunday Ramen."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "JPY"],
+          "description": "Currency code used for formatting prices."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Account UID of the owner when saved, or empty string for a 24-hour guest card."
+        },
+        "ownerName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional display name of the person who saved the bill."
+        },
+        "isGuest": {
+          "type": "boolean",
+          "description": "True if this is a temporary 24-hour guest card."
+        },
+        "billDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Date string YYYY-MM-DD shown on the card."
+        },
+        "payerFriendId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Friend ID of the person who paid the bill."
+        },
+        "payerHandle": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional UPI ID or payment handle for easy reminders."
+        },
+        "subtotalCents": {
+          "type": "integer",
+          "description": "Sum of all item totals in minor currency units."
+        },
+        "taxCents": {
+          "type": "integer",
+          "description": "Tax amount in minor currency units."
+        },
+        "serviceChargeCents": {
+          "type": "integer",
+          "description": "Service charge amount in minor currency units."
+        },
+        "tipCents": {
+          "type": "integer",
+          "description": "Tip amount in minor currency units."
+        },
+        "discountCents": {
+          "type": "integer",
+          "description": "Discount amount subtracted in minor currency units."
+        },
+        "grandTotalCents": {
+          "type": "integer",
+          "description": "Final total in minor currency units after extras and discount."
+        },
+        "friends": {
+          "type": "array",
+          "description": "Bounded list (max 30) of friends splitting this bill."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (max 80) of bill line items and share assignments."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the bill card was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the bill card was last updated."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Expiry timestamp 24 hours after creation for guest cards, or null for saved cards."
+        }
+      },
+      "required": [
+        "title",
+        "currency",
+        "ownerId",
+        "ownerName",
+        "isGuest",
+        "billDate",
+        "payerFriendId",
+        "payerHandle",
+        "subtotalCents",
+        "taxCents",
+        "serviceChargeCents",
+        "tipCents",
+        "discountCents",
+        "grandTotalCents",
+        "friends",
+        "items",
+        "createdAt",
+        "updatedAt",
+        "expiresAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Tracks whether a friend has marked their share paid or the host confirmed it.",
+      "type": "object",
+      "properties": {
+        "friendId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the friend on the parent bill."
+        },
+        "friendName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "First name of the friend."
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Rounded share amount owed by this friend in minor units."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unpaid", "claimed", "settled"],
+          "description": "Current payment state."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional friendly note like Paid via GPay."
+        },
+        "proofRef": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional payment reference code or screenshot label."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest payment status change."
+        }
+      },
+      "required": [
+        "friendId",
+        "friendName",
+        "amountCents",
+        "status",
+        "note",
+        "proofRef",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Shared bill cards (permanent when owned by a signed-in user, 24-hour auto-expiring when guest)."
+    },
+    "/bills/{billId}/payments/{friendId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Per-friend payment confirmations under a bill card."
+    }
+  }
+}

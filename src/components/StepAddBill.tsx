@@ -73,6 +73,9 @@ function prepareFullPhotoForReading(rawDataUrl: string): Promise<{ dataUrl: stri
   });
 }
 
+const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/$/, '') || '';
+
 export function StepAddBill({ bill, canUndo, onUndo, onUpdateBill, onNext }: StepAddBillProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraNativeInputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +116,7 @@ export function StepAddBill({ bill, canUndo, onUndo, onUpdateBill, onNext }: Ste
 
     try {
       const prepared = await prepareFullPhotoForReading(rawDataUrl);
-      const res = await fetch('/api/read-bill', {
+      const res = await fetch(`${API_BASE_URL}/api/parse-bill`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

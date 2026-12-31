@@ -1,0 +1,13 @@
+name = "bill-buddy-api"
+main = "worker/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Comma-separated list of your Cloudflare Pages / custom domain origins allowed to call this Worker.
+# Example: "https://bill-buddy.pages.dev,https://yourdomain.com"
+ALLOWED_ORIGINS = ""
+
+# Set secrets securely using Wrangler (never commit real keys here):
+#   npx wrangler secret put GEMINI_API_KEY
+# Optional free backup reader:
+#   npx wrangler secret put OPENROUTER_API_KEY

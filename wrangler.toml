@@ -2,6 +2,9 @@ name = "bill-buddy-api"
 main = "worker/index.ts"
 compatibility_date = "2026-01-01"
 
+workers_dev = true
+preview_urls = true
+
 [vars]
 # Comma-separated list of your Cloudflare Pages / custom domain origins allowed to call this Worker.
 # Example: "https://bill-buddy.pages.dev,https://yourdomain.com"

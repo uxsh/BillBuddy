@@ -66,7 +66,7 @@ export function PlusModal({
             Free & Guest perks:
           </p>
           <p className="text-xs font-bold text-[#4A3B2E]">
-            Snapping bills, splitting with friends, 24-hour share links, and Classic Cream cards are always free. Guests can also preview extra themes and watch a quick ad to remove the watermark.
+            Snapping bills, splitting with friends, 24-hour share links, and Classic Cream cards are always free. Guests can also preview extra themes and unlock clean downloads for any card.
           </p>
           <div className="pt-2 border-t-2 border-dashed border-[#2B2118]/15 space-y-2">
             <p className="font-display text-base font-bold text-[#2B2118]">
@@ -79,7 +79,7 @@ export function PlusModal({
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#1D6B3F] stroke-[3] shrink-0" />
-                Skip ad breaks completely when saving or sharing cards
+                Clean, ad-free browsing across your cards
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#1D6B3F] stroke-[3] shrink-0" />
@@ -150,7 +150,7 @@ export function PlusModal({
             <p className="text-center text-xs font-bold text-[#6C5A4B] pt-1">
               {isSignedIn
                 ? 'Signed-in accounts unlock the 7-day Friend Pass with zero payment needed.'
-                : 'Sign in with Google to unlock the 7-day Friend Pass, or watch a short ad on any card.'}
+                : 'Sign in with Google to unlock the 7-day Friend Pass, or use Free Unlock on any card.'}
             </p>
           )}
         </div>

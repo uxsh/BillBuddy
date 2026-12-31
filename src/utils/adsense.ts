@@ -1,8 +1,8 @@
-export const ADSENSE_CLIENT_ID =
-  (import.meta.env.VITE_ADSENSE_CLIENT_ID as string | undefined)?.trim() || '';
+export const DEFAULT_ADSENSE_CLIENT_ID = 'ca-pub-9104097874222701';
 
-export const ADSENSE_UNLOCK_SLOT_ID =
-  (import.meta.env.VITE_ADSENSE_SLOT_ID as string | undefined)?.trim() || '';
+export const ADSENSE_CLIENT_ID =
+  (import.meta.env.VITE_ADSENSE_CLIENT_ID as string | undefined)?.trim() ||
+  DEFAULT_ADSENSE_CLIENT_ID;
 
 export const ADSENSE_BANNER_SLOT_ID =
   (import.meta.env.VITE_ADSENSE_BANNER_SLOT_ID as string | undefined)?.trim() || '';
@@ -14,8 +14,8 @@ export function isAdSenseConfigured(): boolean {
 }
 
 /**
- * Loads Google AdSense asynchronously once on the client when VITE_ADSENSE_CLIENT_ID is set.
- * Never blocks first paint or crashes if an ad-blocker is active.
+ * Ensures the Google AdSense script is present once on the client.
+ * Recognizes the static tag in index.html so it never double-loads adsbygoogle.js.
  */
 export function ensureAdSenseScriptLoaded(): boolean {
   if (!isAdSenseConfigured() || typeof document === 'undefined') {
@@ -24,6 +24,7 @@ export function ensureAdSenseScriptLoaded(): boolean {
 
   if (
     scriptInjected ||
+    document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]') ||
     document.querySelector('script[data-billbuddy-adsense="true"]')
   ) {
     scriptInjected = true;

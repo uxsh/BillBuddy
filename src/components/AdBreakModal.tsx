@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, Play, Sparkles, X } from 'lucide-react';
-import {
-  ADSENSE_UNLOCK_SLOT_ID,
-  ensureAdSenseScriptLoaded,
-  isAdSenseConfigured,
-} from '../utils/adsense';
-import { AdSenseSlot } from './AdSenseSlot';
+import { CheckCircle2, Sparkles, Timer, X } from 'lucide-react';
 import { DoodleStar } from './ToonDoodles';
 
 interface AdBreakModalProps {
@@ -23,17 +17,15 @@ declare global {
   }
 }
 
-const AD_DURATION_SECONDS = 5;
+const UNLOCK_DURATION_SECONDS = 5;
 
 export function AdBreakModal({ themeName, onUnlock, onClose }: AdBreakModalProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [secondsLeft, setSecondsLeft] = useState(AD_DURATION_SECONDS);
+  const [secondsLeft, setSecondsLeft] = useState(UNLOCK_DURATION_SECONDS);
   const [finished, setFinished] = useState(false);
-  const hasLiveAdSenseSlot = isAdSenseConfigured() && Boolean(ADSENSE_UNLOCK_SLOT_ID);
 
   useEffect(() => {
     cardRef.current?.focus();
-    ensureAdSenseScriptLoaded();
   }, []);
 
   useEffect(() => {
@@ -68,14 +60,16 @@ export function AdBreakModal({ themeName, onUnlock, onClose }: AdBreakModalProps
     };
   }, []);
 
-  const progressPct = Math.round(((AD_DURATION_SECONDS - secondsLeft) / AD_DURATION_SECONDS) * 100);
+  const progressPct = Math.round(
+    ((UNLOCK_DURATION_SECONDS - secondsLeft) / UNLOCK_DURATION_SECONDS) * 100
+  );
 
   const modal = (
     <div
       className="fixed inset-0 z-50 bg-[#2B2118]/35 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
-      aria-label="Watch a short ad to remove watermark"
+      aria-label={`Unlock clean ${themeName} card download`}
     >
       <div
         ref={cardRef}
@@ -87,7 +81,7 @@ export function AdBreakModal({ themeName, onUnlock, onClose }: AdBreakModalProps
             <DoodleStar className="w-7 h-7 shrink-0 toon-wiggle" fill="#FFD966" />
             <div>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-[#2B2118]">
-                {finished ? 'Watermark removed!' : 'Short Sponsor Break'}
+                {finished ? 'Watermark removed!' : 'Free Theme Unlock'}
               </h3>
               <p className="text-xs font-extrabold text-[#5A4A3B]">
                 Unlock clean {themeName} card download
@@ -98,36 +92,23 @@ export function AdBreakModal({ themeName, onUnlock, onClose }: AdBreakModalProps
             type="button"
             onClick={onClose}
             className="toon-chip w-9 h-9 rounded-full border-2 border-[#2B2118] bg-[#FFFFFF] flex items-center justify-center shrink-0"
-            aria-label="Close ad break"
+            aria-label="Close unlock dialog"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Google AdSense Slot (or warm fallback break before AdSense slot IDs are added) */}
-        <div
-          id="billbuddy-rewarded-ad-slot"
-          className="rounded-2xl border-[2.5px] border-[#2B2118] bg-[#FFF4D6] p-4 sm:p-5 text-center space-y-3"
-        >
-          {hasLiveAdSenseSlot ? (
-            <div className="space-y-2.5">
-              <AdSenseSlot slotId={ADSENSE_UNLOCK_SLOT_ID} format="auto" className="min-h-[120px] rounded-xl bg-[#FFFFFF]" />
-              <p className="text-xs font-bold text-[#5A4A3B]">
-                {finished
-                  ? `All done! Clean ${themeName} is ready.`
-                  : `Your watermark-free ${themeName} card unlocks in ${secondsLeft}s...`}
-              </p>
-            </div>
-          ) : !finished ? (
+        <div className="rounded-2xl border-[2.5px] border-[#2B2118] bg-[#FFF4D6] p-4 sm:p-5 text-center space-y-3">
+          {!finished ? (
             <>
               <div className="w-12 h-12 rounded-full border-2 border-[#2B2118] bg-[#FFD966] mx-auto flex items-center justify-center toon-bob">
-                <Play className="w-5 h-5 text-[#2B2118] fill-[#2B2118]" />
+                <Timer className="w-5 h-5 text-[#2B2118]" />
               </div>
               <p className="font-display text-lg font-bold text-[#2B2118]">
-                Thanks for supporting free Bill Buddy!
+                Preparing your clean {themeName} card...
               </p>
               <p className="text-xs font-bold text-[#5A4A3B]">
-                Your watermark-free {themeName} card unlocks in {secondsLeft}s...
+                Your watermark-free {themeName} card unlocks in {secondsLeft}s.
               </p>
             </>
           ) : (

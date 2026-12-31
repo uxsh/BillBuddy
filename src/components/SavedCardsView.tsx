@@ -236,7 +236,7 @@ export function SavedCardsView({
                 : 'Bill Buddy Plus · Clean themes & pass'}
             </h3>
             <p className="text-xs sm:text-sm font-bold text-[#4A3B2E]">
-              Sign in for a free 7-day Friend Pass to unlock watermark-free Sakura Picnic & Night Market themes and skip ad breaks.
+              Sign in for a free 7-day Friend Pass to unlock watermark-free Sakura Picnic &amp; Night Market themes and enjoy ad-free browsing.
             </p>
           </div>
         </div>

@@ -175,6 +175,67 @@ export function LandingView({
           </button>
         </div>
       </section>
+
+      {/* Helpful Editorial Guide & FAQ for transparent, valuable user guidance */}
+      <section
+        aria-label="How Bill Buddy works and common questions"
+        className="mt-10 pt-8 border-t-[2.5px] border-dashed border-[#2B2118]/20 space-y-6"
+      >
+        <div className="text-center max-w-2xl mx-auto space-y-1.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#2B2118]">
+            How fair bill splitting works
+          </h2>
+          <p className="text-sm sm:text-base font-bold text-[#5A4A3B]">
+            Built for group dinners, roommate groceries, café runs, and weekend trips—without awkward math.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <article className="toon-card-soft p-5 space-y-1.5">
+            <h3 className="font-display text-lg font-bold text-[#2B2118]">
+              1. Proportional tax, tip &amp; discounts
+            </h3>
+            <p className="text-sm font-semibold text-[#4A3B2E] leading-relaxed">
+              Instead of dividing taxes or service charges blindly, Bill Buddy distributes tax, service
+              fees, tips, and discounts in proportion to each person&apos;s dish subtotal—and rounds minor
+              cents cleanly so the group total always matches the receipt.
+            </p>
+          </article>
+
+          <article className="toon-card-soft p-5 space-y-1.5">
+            <h3 className="font-display text-lg font-bold text-[#2B2118]">
+              2. Shareable cards for every chat app
+            </h3>
+            <p className="text-sm font-semibold text-[#4A3B2E] leading-relaxed">
+              Download your itemized split as a Square or Story summary card for WhatsApp, iMessage, or
+              Instagram, or send the live link so friends can mark their share paid and attach a reference
+              note.
+            </p>
+          </article>
+
+          <article className="toon-card-soft p-5 space-y-1.5">
+            <h3 className="font-display text-lg font-bold text-[#2B2118]">
+              3. Private 24-hour guest links
+            </h3>
+            <p className="text-sm font-semibold text-[#4A3B2E] leading-relaxed">
+              You never have to create an account just to split one dinner. Guest bill cards stay active
+              for 24 hours and disappear automatically—or sign in with Google anytime to keep cards on your
+              personal shelf.
+            </p>
+          </article>
+
+          <article className="toon-card-soft p-5 space-y-1.5">
+            <h3 className="font-display text-lg font-bold text-[#2B2118]">
+              4. Direct peer-to-peer settlement
+            </h3>
+            <p className="text-sm font-semibold text-[#4A3B2E] leading-relaxed">
+              Bill Buddy never holds or transfers money. Friends pay the person who covered the check
+              directly via UPI, cash, or their usual payment app, then tap &ldquo;I Paid&rdquo; on the
+              card to stay organized.
+            </p>
+          </article>
+        </div>
+      </section>
     </div>
   );
 }

@@ -41,14 +41,31 @@ import { SavedCardsView } from './components/SavedCardsView';
 import { PlusModal } from './components/PlusModal';
 import { AdBreakModal } from './components/AdBreakModal';
 import { AdSenseSlot } from './components/AdSenseSlot';
+import { PolicyPagesView, type PolicyPageKind } from './components/PolicyPagesView';
 import { ADSENSE_BANNER_SLOT_ID, ensureAdSenseScriptLoaded } from './utils/adsense';
 import { DoodleStar } from './components/ToonDoodles';
+
+const POLICY_PAGES: PolicyPageKind[] = ['about', 'privacy', 'terms', 'contact'];
+
+function detectPolicyPageFromLocation(): PolicyPageKind | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const queryPage = params.get('page')?.toLowerCase();
+  if (queryPage && POLICY_PAGES.includes(queryPage as PolicyPageKind)) {
+    return queryPage as PolicyPageKind;
+  }
+  const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (POLICY_PAGES.includes(cleanPath as PolicyPageKind)) {
+    return cleanPath as PolicyPageKind;
+  }
+  return null;
+}
 
 function BillBuddyShell() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
-  const [view, setView] = useState<AppView>('landing');
+  const [view, setView] = useState<AppView>(() => detectPolicyPageFromLocation() ?? 'landing');
   const [step, setStep] = useState<WizardStep>(1);
 
   const [draftBill, setDraftBill] = useState<BillData>(() => createBlankBill());
@@ -212,14 +229,27 @@ function BillBuddyShell() {
     saveActiveDraft(last);
   }, []);
 
-  function updateUrlParam(billId: string | null) {
+  function updateUrlParam(billId: string | null, policyPage: PolicyPageKind | null = null) {
     const url = new URL(window.location.href);
     if (billId) {
       url.searchParams.set('bill', billId);
+      url.searchParams.delete('page');
+    } else if (policyPage) {
+      url.searchParams.delete('bill');
+      url.searchParams.set('page', policyPage);
     } else {
       url.searchParams.delete('bill');
+      url.searchParams.delete('page');
+      if (POLICY_PAGES.includes(url.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() as PolicyPageKind)) {
+        url.pathname = '/';
+      }
     }
     window.history.replaceState({}, '', url.toString());
+  }
+
+  function openPolicyPage(page: PolicyPageKind) {
+    setView(page);
+    updateUrlParam(null, page);
   }
 
   function handleStartNewBill() {
@@ -630,6 +660,16 @@ function BillBuddyShell() {
               onStartNew={handleStartNewBill}
             />
           </div>
+        ) : view === 'about' || view === 'privacy' || view === 'terms' || view === 'contact' ? (
+          <PolicyPagesView
+            page={view}
+            onNavigate={openPolicyPage}
+            onBackHome={() => {
+              setView('landing');
+              updateUrlParam(null);
+            }}
+            onStartNew={handleStartNewBill}
+          />
         ) : (
           <div className="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-12">
             <SavedCardsView
@@ -651,27 +691,76 @@ function BillBuddyShell() {
         )}
       </main>
 
-      {/* Optional non-intrusive Google AdSense banner for free/guest users when slot ID is configured */}
-      {!isPlusActive && ADSENSE_BANNER_SLOT_ID && (
-        <div className="no-print max-w-3xl mx-auto w-full px-4 pb-3">
-          <AdSenseSlot slotId={ADSENSE_BANNER_SLOT_ID} format="horizontal" className="rounded-2xl" />
-        </div>
-      )}
+      {/* Non-intrusive Google AdSense banner shown ONLY on content-rich views (never on loading, empty, or legal pages) */}
+      {!isPlusActive &&
+        ADSENSE_BANNER_SLOT_ID &&
+        !loadingSharedLink &&
+        !linkExpiredNotice &&
+        (view === 'landing' || (view === 'share' && Boolean(activeShareBill))) && (
+          <div className="no-print max-w-3xl mx-auto w-full px-4 pb-2">
+            <AdSenseSlot slotId={ADSENSE_BANNER_SLOT_ID} format="horizontal" />
+          </div>
+        )}
 
-      {/* Quiet, friendly footer */}
-      <footer className="no-print border-t-2 border-dashed border-[#2B2118]/15 py-5 px-4 text-center space-y-1.5">
+      {/* Quiet, friendly footer with required policy & contact links */}
+      <footer className="no-print border-t-2 border-dashed border-[#2B2118]/15 py-6 px-4 text-center space-y-2.5">
         <p className="text-xs font-bold text-[#6C5A4B]">
           Bill Buddy · Guest cards clear automatically after 24 hours · No money is held inside the app.
         </p>
-        <button
-          type="button"
-          onClick={() => setShowPlusModal(true)}
-          className="toon-nav-link text-xs font-extrabold text-[#4A3B2E] hover:text-[#2B2118] underline decoration-2 underline-offset-4 py-1"
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-extrabold text-[#4A3B2E]"
         >
-          {isPlusActive
-            ? `Bill Buddy Plus active (${plusDaysLeft} ${plusDaysLeft === 1 ? 'day' : 'days'} left)`
-            : 'Bill Buddy Plus · Extra themes & pass'}
-        </button>
+          <a
+            href="?page=about"
+            onClick={(e) => {
+              e.preventDefault();
+              openPolicyPage('about');
+            }}
+            className="toon-nav-link hover:text-[#2B2118] underline decoration-2 underline-offset-4 py-1"
+          >
+            About
+          </a>
+          <a
+            href="?page=privacy"
+            onClick={(e) => {
+              e.preventDefault();
+              openPolicyPage('privacy');
+            }}
+            className="toon-nav-link hover:text-[#2B2118] underline decoration-2 underline-offset-4 py-1"
+          >
+            Privacy Policy
+          </a>
+          <a
+            href="?page=terms"
+            onClick={(e) => {
+              e.preventDefault();
+              openPolicyPage('terms');
+            }}
+            className="toon-nav-link hover:text-[#2B2118] underline decoration-2 underline-offset-4 py-1"
+          >
+            Terms of Use
+          </a>
+          <a
+            href="?page=contact"
+            onClick={(e) => {
+              e.preventDefault();
+              openPolicyPage('contact');
+            }}
+            className="toon-nav-link hover:text-[#2B2118] underline decoration-2 underline-offset-4 py-1"
+          >
+            Contact
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowPlusModal(true)}
+            className="toon-nav-link hover:text-[#2B2118] underline decoration-2 underline-offset-4 py-1"
+          >
+            {isPlusActive
+              ? `Bill Buddy Plus (${plusDaysLeft}d left)`
+              : 'Bill Buddy Plus'}
+          </button>
+        </nav>
       </footer>
 
       {/* Plus Supporter Modal */}

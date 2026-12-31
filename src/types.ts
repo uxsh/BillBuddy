@@ -121,7 +121,15 @@ export interface FriendBreakdown {
   netDueCents: number;
 }
 
-export type AppView = 'landing' | 'wizard' | 'share' | 'saved';
+export type AppView =
+  | 'landing'
+  | 'wizard'
+  | 'share'
+  | 'saved'
+  | 'about'
+  | 'privacy'
+  | 'terms'
+  | 'contact';
 export type WizardStep = 1 | 2 | 3;
 
 export const BILL_LIMITS = {

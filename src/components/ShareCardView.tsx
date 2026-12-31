@@ -416,11 +416,11 @@ export function ShareCardView({
               </div>
             )}
 
-            {/* Watermark removal options (Watch Ad OR Get Signed-In Pass) */}
+            {/* Watermark removal options (Quick Free Unlock OR Signed-In Pass) */}
             {isWatermarked && (
               <div className="no-print rounded-2xl border-2 border-[#2B2118] bg-[#FFF4D6] p-3 space-y-2.5">
                 <p className="text-xs font-extrabold text-[#2B2118]">
-                  Previewing {activeThemeMeta.name} with watermark. Remove it free by watching a short ad or using a Friend Pass:
+                  Previewing {activeThemeMeta.name} with watermark. Remove it free with a quick unlock or a Friend Pass:
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -429,7 +429,7 @@ export function ShareCardView({
                     className="toon-pill-btn bg-[#A6E3B8] text-[#2B2118] px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 min-h-[42px]"
                   >
                     <Play className="w-3.5 h-3.5 fill-[#2B2118]" />
-                    Watch Ad
+                    Free Unlock
                   </button>
                   <button
                     type="button"

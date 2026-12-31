@@ -5,7 +5,7 @@ compatibility_date = "2026-01-01"
 [vars]
 # Comma-separated list of your Cloudflare Pages / custom domain origins allowed to call this Worker.
 # Example: "https://bill-buddy.pages.dev,https://yourdomain.com"
-ALLOWED_ORIGINS = ""
+ALLOWED_ORIGINS = "https://billbuddy-9r6.pages.dev"
 
 # Set secrets securely using Wrangler (never commit real keys here):
 #   npx wrangler secret put GEMINI_API_KEY
